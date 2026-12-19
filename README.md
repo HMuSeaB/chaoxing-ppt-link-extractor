@@ -10,6 +10,15 @@
 > 适配新版「章节详情」页（WPS WebOffice / 超星 pan-yz 播放器都能用），因为 `objectid` 一直在 `knowledge/cards` 的附件 iframe 上：
 > `<iframe class="ans-attach-online insertdoc-online-ppt" objectid="5cb86d3a..." data='{"objectid":"...","name":"动力法测转动惯量3-修改(1).pptx","type":".pptx","size":1441372,"pagenum":"10"}'>`
 
+## 合并版：超星作业与课件提取器 2.1.0（按需模式）
+
+本仓库的 `extras/chaoxing-homework-courseware.user.js` 是「超星作业与课件提取器 (适配 NotebookLM)」2.1.0：
+
+- 除了本目录的 1.0.2（只扫附件 iframe、点按钮才解析），它多了：作业题目提取（`.questionLi` → Markdown 复制到剪贴板，适配 NotebookLM）、网络嗅探、跨 frame 消息；
+- **2.1.0 起默认按需**：打开章节页只做零请求的 DOM 发现（只读附件 iframe 的 `data`，不扫 React 数据树、不自动请求 `/ananas/status`），面板里每个课件显示「🔗 解析直链」，点了才解析那一个；同一个 objectid 10 分钟内不重复请求；
+- 图片区是兜底：默认只显示一行折叠条「▸ 🖼 兜底图片 N 张」，点了才展开缩略图 / 下载 / 复制链接；
+- 下载课件与 1.0.2 一致：先页面 `fetch(url, { credentials: 'omit' })` 拿 blob，失败再回退 `GM_xmlhttpRequest`。
+
 ## 功能
 
 - 递归扫描同源 iframe，从 `iframe[objectid]` / `iframe[data]` 附件里拿 `objectid`
@@ -86,6 +95,7 @@
 
 ## 更新日志
 
+- **2.1.0**（合并版，`extras/chaoxing-homework-courseware.user.js`）按需模式：不再自动批量请求 `/ananas/status`（`AUTO_RESOLVE = false`，`scheduleResolve()` 直接返回），只有点「🔗 解析直链」/「下载」才解析单个课件；`statusCache` 10 分钟缓存；删掉 React Fiber 深挖与全属性遍历；附件 `data` 直接读文件名/页数/大小；视频/音频 status 过滤；图片兜底折叠条 + 默认不加载缩略图；课件下载改为页面 `fetch(credentials:'omit')`（与 1.0.2 一致）
 - **1.0.2** 下载改为页面上下文 `fetch(credentials:'omit')`（修复 CDN `ACAO:*` + 凭据导致的「网络错误」）；回退 `GM_xmlhttpRequest`；`http://d0.cldisk.com` 自动升级 https
 - **1.0.1** 去掉 `window.top === window.self` 判断（Tampermonkey 沙盒代理下不可靠），改为按 URL 路径 `/studentstudy` 挂面板；CSSOM 兜底定位样式；SPA 自愈；控制台日志
 - **1.0.0** 初版
